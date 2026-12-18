@@ -1,8 +1,0 @@
-version: "1.0"
-type: navigation-item
-data:
-  path: "services.scst.groups"
-  position: 40
-  text: _("Groups")
-  icon: group
-  url: "/services/scst/groups"
