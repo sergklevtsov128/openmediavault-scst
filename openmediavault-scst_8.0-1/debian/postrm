@@ -1,0 +1,89 @@
+#!/bin/sh
+set -e
+
+. /etc/default/openmediavault
+. /usr/share/openmediavault/scripts/helper-functions
+
+case "$1" in
+    remove)
+        # 1. Stop and disable SCST services and user-space daemons
+        if [ -d /run/systemd/system ]; then
+            deb-systemd-invoke stop scst.service >/dev/null 2>&1 || true
+            deb-systemd-invoke disable scst.service >/dev/null 2>&1 || true
+        fi
+        pkill -x iscsi-scstd >/dev/null 2>&1 || true
+
+        # 2. Unload SCST and QLogic kernel modules in reverse dependency order
+        SCST_MODS="qla2x00tgt qla2xxx_scst iscsi_scst ib_srpt scst_vdisk scst_disk scst_tape scst_cdrom scst_modisk scst_processor scst_raid scst_changer scst_user scst"
+        for MOD in $SCST_MODS
+        do
+            if lsmod | grep -qw "^$MOD"; then
+                modprobe -r "$MOD" >/dev/null 2>&1 || true
+            fi
+        done
+
+        # 3. Regenerate OMV plugin index, rebuild workbench and restart engined immediately
+        if [ -x "/usr/sbin/omv-mkaptidx" ]; then
+            omv-mkaptidx >/dev/null 2>&1 || true
+        fi
+        dpkg-trigger update-workbench || true
+        if [ -x "/usr/sbin/omv-mkworkbench" ]; then
+            omv-mkworkbench all >/dev/null 2>&1 || true
+        fi
+        if [ -d /run/systemd/system ]; then
+            deb-systemd-invoke restart openmediavault-engined.service >/dev/null 2>&1 || true
+        fi
+    ;;
+
+    purge)
+        # 4. Remove local plugin APT index and regenerate OMV plugin index
+        rm -rf "/var/lib/${DPKG_MAINTSCRIPT_PACKAGE}-repo"
+        rm -f "/etc/apt/sources.list.d/${DPKG_MAINTSCRIPT_PACKAGE}-local.list"
+        if [ -x "/usr/sbin/omv-mkaptidx" ]; then
+            omv-mkaptidx >/dev/null 2>&1 || true
+        fi
+
+        # 5. Schedule detached cleanup timer (runs 3s after apt finishes and releases dpkg lock)
+        if [ -d /run/systemd/system ]; then
+            deb-systemd-invoke stop omv-scst-cleanup.timer omv-scst-cleanup.service >/dev/null 2>&1 || true
+
+            systemd-run --quiet --on-active=3s --unit=omv-scst-cleanup /bin/sh -c '
+                while pgrep -x dpkg >/dev/null 2>&1 || pgrep -x apt >/dev/null 2>&1 || pgrep -x apt-get >/dev/null 2>&1; do
+                    sleep 1
+                done
+
+                # Step A: Clean package purge so DKMS unregisters modules properly
+                SCST_PKGS=$(dpkg-query -W -f="\${Package}\n" "*scst*" 2>/dev/null | grep -v "^openmediavault-scst$" || true)
+                if [ -n "$SCST_PKGS" ]; then
+                    dpkg --purge --force-all $SCST_PKGS >/dev/null 2>&1 || true
+                fi
+
+                # Step B: Clean up configuration files, init scripts, DKMS artifacts and leftover .ko files
+                rm -rf /etc/systemd/system/scst.service.d /var/lib/dkms/scst* /usr/src/scst-*
+                rm -f /etc/init.d/scst /etc/rc*.d/*scst*
+                rm -f /etc/default/scst /etc/scst.conf /etc/scst.conf.prev
+                rm -f /etc/modules-load.d/scst*.conf /etc/modprobe.d/scst-qla2xxx.conf /etc/depmod.d/scst.conf /etc/dkms/framework.conf.d/scst-qla.conf
+                rm -f /lib/modules/*/updates/dkms/*scst*.ko* /lib/modules/*/updates/dkms/qla2*.ko* /lib/modules/*/updates/dkms/ib_srpt.ko* /lib/modules/*/updates/dkms/fcst*.ko*
+
+                depmod -a >/dev/null 2>&1 || true
+                update-initramfs -u >/dev/null 2>&1 || true
+                deb-systemd-invoke daemon-reload >/dev/null 2>&1 || true
+            ' >/dev/null 2>&1 || true
+        fi
+
+        dpkg-trigger update-workbench || true
+    ;;
+
+    upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+    ;;
+
+    *)
+        echo "postrm called with unknown argument '$1'" >&2
+        exit 1
+    ;;
+esac
+
+#DEBHELPER#
+
+exit 0
+

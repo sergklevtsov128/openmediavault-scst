@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/scst/groups/detail/:owner"
+  title: _("Detail")
+  component: omv-services-scst-detail-text-page
