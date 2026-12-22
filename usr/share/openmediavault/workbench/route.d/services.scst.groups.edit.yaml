@@ -1,7 +1,0 @@
-version: "1.0"
-type: route
-data:
-  url: "/services/scst/groups/edit/:gr_name"
-  title: _('New group')
-  editing: true
-  component: omv-services-scst-groups-edit-page
