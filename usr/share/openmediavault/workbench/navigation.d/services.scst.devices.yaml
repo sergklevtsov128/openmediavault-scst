@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.scst.devices"
+  position: 30
+  text: _("Devices")
+  icon: "mdi:harddisk"
+  url: "/services/scst/devices"

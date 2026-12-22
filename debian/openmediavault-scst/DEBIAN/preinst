@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    install|upgrade)
+        # Remove stale local APT index so OMV does not read outdated status
+        rm -rf "/var/lib/${DPKG_MAINTSCRIPT_PACKAGE}-repo"
+        rm -f "/etc/apt/sources.list.d/${DPKG_MAINTSCRIPT_PACKAGE}-local.list"
+    ;;
+
+    abort-upgrade)
+    ;;
+
+    *)
+        echo "preinst called with unknown argument '$1'" >&2
+        exit 1
+    ;;
+esac
+
+
+
+exit 0

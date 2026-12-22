@@ -1,0 +1,130 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-scst-targets-datatable-page
+  type: datatablePage
+  config:
+    autoReload: 10000
+    sorters:
+      - dir: asc
+        prop: name
+    store:
+      proxy:
+        service: SCST
+        get:
+          method: getTableTargets
+    rowEnumFmt: '{{ targets }}'
+    columns:
+      - name: _("Driver")
+        prop: driver
+        flexGrow: 1
+        sortable: true
+      - name: _("Target(s)")
+        prop: targets
+        cellTemplateName: "chip"
+        flexGrow: 2
+        sortable: true
+      - name: _("Allowed port(s)")
+        prop: ports
+        cellTemplateName: unsortedList
+        flexGrow: 2
+        sortable: true
+      - name: _("Enabled")
+        prop: enabled
+        cellTemplateName: 'chip'
+        flexGrow: 1
+        sortable: true
+        cellTemplateConfig:
+          map:
+            "true":
+              value: _("Yes")
+              class: omv-background-color-pair-success
+            "false":
+              value: _("No")
+              class: omv-background-color-pair-gray        
+      - name: _("Link")
+        prop: link
+        flexGrow: 1
+        sortable: true
+    actions:
+      - template: create
+        execute:
+          type: url
+          url: '/services/scst/targets/create'
+      - template: edit
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+          constraint:
+            - operator: eq
+              arg0:
+                prop: driver
+              arg1: iscsi
+        execute:
+          type: url
+          url: '/services/scst/targets/edit/{{ _selected[0].targets | encodeuricomponent }}'
+      - type: iconButton
+        icon: mdi:arrow-up
+        tooltip: _("Enabled")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+          constraint:
+          - operator: falsy
+            arg0:
+              prop: enabled
+        execute:
+          type: request
+          request:
+            service: SCST
+            method: setStateTarget
+            params:
+              driver: '{{ driver }}'
+              targets: '{{ targets }}'
+              state: '-enable_target'
+      - type: iconButton
+        icon: mdi:arrow-down
+        tooltip: _("Disabled")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+          constraint:
+          - operator: truthy
+            arg0:
+              prop: enabled
+        execute:
+          type: request
+          request:
+            service: SCST
+            method: setStateTarget
+            params:
+              driver: '{{ driver }}'
+              targets: '{{ targets }}'
+              state: '-disable_target'
+      - template: delete
+        enabledConstraints:
+          constraint:
+          - operator: falsy
+            arg0:
+              prop: enabled
+        execute:
+          type: request
+          request:
+            service: SCST
+            method: deleteTargets
+            params:
+              driver: '{{ driver }}'
+              targets: '{{ targets }}'
+      - type: iconButton
+        icon: mdi:blank
+        enabledConstraints:
+          minSelected: 999
+      - type: iconButton
+        tooltip: _("Save config")
+        icon: mdi:content-save
+        execute:
+          type: request
+          request:
+            service: SCST
+            method: saveConfig
+            successNotification: _("Configuration saved to file /etc/scst.conf")

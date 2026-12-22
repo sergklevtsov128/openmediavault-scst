@@ -1,0 +1,54 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-scst-targets-create-page
+  type: formPage
+  config:
+    request:
+      service: SCST
+      get:
+        method: getIQN
+      post:
+        method: addTargets
+        params:
+          driver: "iscsi"
+          action: "create"
+          force: true
+    hints:
+     - type: info
+       text: _("The format must be (iqn.yyyy-mm.naming-authority:unique-name)")
+    fields:
+      - type: textInput
+        name: targets
+        label: _("Target(s)")
+        updateOn: change
+        validators:
+          required: true
+          pattern:
+            pattern: "^iqn\\.[0-9]{4}-[0-9]{2}\\.[a-zA-Z0-9.-]+(:[a-zA-Z0-9._-]+)?$"
+            errorData: _("Invalid IQN format")
+      - type: select
+        name: ports
+        label: _("Available ports")
+        hint: _("If you do not select it, it will be available on all ports.")
+        placeholder: _("Select a device ...")
+        multiple: true
+        valueField: ports       
+        textField: devicename
+        store:
+          proxy:
+            service: SCST
+            get:
+              method: getListIp
+          sorters:
+            - dir: asc
+              prop: devicename
+    buttons:
+      - template: submit
+        execute:
+          type: url
+          url: '/services/scst/targets'
+      - template: cancel
+        execute:
+          type: url
+          url: '/services/scst/targets'
