@@ -1,8 +1,0 @@
-version: "1.0"
-type: navigation-item
-data:
-  path: "services.scst.targets"
-  position: 20
-  text: _("Targets")
-  icon: "mdi:expansion-card"
-  url: "/services/scst/targets"
