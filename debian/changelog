@@ -1,0 +1,5 @@
+openmediavault-scst (8.0-2) unstable; urgency=low
+
+  * Update copyright headers and use dpkg triggers for engined restart.
+
+ -- Sergey Klevtsov <sergklevtsov128@gmail.com>  Wed, 23 Dec 2026 10:15:00 +0700
