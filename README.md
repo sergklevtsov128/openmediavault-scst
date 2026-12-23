@@ -20,12 +20,12 @@ Provides web interface management and DKMS installation for SCST (iSCSI and QLog
 Connect to your OpenMediaVault server via SSH as `root` and run the following commands:
 
     # 1. Download the release package
-    wget https://github.com/sergklevtsov128/openmediavault-scst/releases/download/8.0-1/openmediavault-scst_8.0-1_all.deb
+    wget https://github.com/sergklevtsov128/openmediavault-scst/releases/download/8.0-2/openmediavault-scst_8.0-2_all.deb
 
     # 2. Install the plugin and its dependencies
-    apt-get update && apt-get install -y ./openmediavault-scst_8.0-1_all.deb
+    apt-get update && apt-get install -y ./openmediavault-scst_8.0-2_all.deb
 
     # 3. Remove the downloaded installer file
-    rm -f openmediavault-scst_8.0-1_all.deb
+    rm -f openmediavault-scst_8.0-2_all.deb
 
 After installation completes, force-refresh your browser page (`Ctrl + Shift + R`) to load the updated OpenMediaVault web interface.
