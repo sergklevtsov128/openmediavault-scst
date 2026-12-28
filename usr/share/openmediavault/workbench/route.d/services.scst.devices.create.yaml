@@ -1,0 +1,7 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/scst/devices/create/:handler"
+  title: _("Create Devices(s)")
+  editing: true
+  component: omv-services-scst-devices-create-page

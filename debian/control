@@ -1,0 +1,28 @@
+Source: openmediavault-scst
+Section: net
+Priority: optional
+Maintainer: Sergey Klevtsov <sergklevtsov128@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://github.com/sergklevtsov128/openmediavault-scst
+
+Package: openmediavault-scst
+Architecture: all
+Depends: openmediavault (>= 7.0),
+ build-essential,
+ bzip2,
+ tar,
+ debhelper,
+ dkms,
+ devscripts,
+ quilt,
+ gawk,
+ lsscsi,
+ perl,
+ libperl-dev,
+ linux-headers-amd64 | linux-headers-arm64 | linux-headers-armhf | linux-headers,
+ ${misc:Depends}
+XB-Plugin-Section: network
+Description: SCST iSCSI and Fibre Channel target plugin for OpenMediaVault
+ Provides web interface management and DKMS installation for SCST
+ (iSCSI and QLogic Fibre Channel target subsystem).

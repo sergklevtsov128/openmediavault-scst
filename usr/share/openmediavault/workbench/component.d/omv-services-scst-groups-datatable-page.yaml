@@ -1,0 +1,176 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-scst-groups-datatable-page
+  type: datatablePage
+  config:
+    sorters:
+      - dir: asc
+        prop: gr_name
+    store:
+      proxy:
+        service: SCST
+        get:
+          method: getTableGroups
+    columns:
+      - name: _("Group")    
+        prop: gr_name
+        cellTemplateName: "chip"
+        flexGrow: 1   
+        sortable: true
+      - name: _("Target(s)")
+        prop: targets
+        flexGrow: 2
+        sortable: false
+        cellTemplateName: unsortedList
+      - name: _("Initiator(s)")
+        prop: initiators
+        flexGrow: 2
+        sortable: false
+        cellTemplateName: unsortedList
+      - name: _("Lun(s)")
+        prop: device
+        flexGrow: 1
+        sortable: false
+        cellTemplateName: unsortedList
+      - name: _("State")
+        prop: state
+        cellTemplateName: "chip"
+        flexGrow: 1
+        cellTemplateConfig:
+          map:
+            Active:
+              value: _("Active")
+              class: omv-background-color-pair-success
+            Incomplete:
+              value: _("Incomplete")
+              class: omv-background-color-pair-warning
+            Inactive:
+              value: _("Inactive")
+              class: omv-background-color-pair-info
+    actions:
+      - template: create
+        icon: group
+        tooltip: _("Create")
+        execute:
+          type: url
+          url: '/services/scst/groups/edit/new
+               ?label={{ "Available target(s)" | translate | encodeuricomponent }}
+               &hints={{ "Enter a name for the new group and assign available target(s) to it." | translate | encodeuricomponent }}
+               &action=Create&status=group&text_enable=true'
+      - id: add
+        type: menu
+        icon: add
+        tooltip: _("Add")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1        
+        actions:
+          - id: item1
+            text: _("Target(s)")
+            icon: mdi:expansion-card
+            execute:
+              type: url
+              url: '/services/scst/groups/edit/{{ _selected[0].gr_name | encodeuricomponent }}
+                   ?label={{ "Available target(s)" | translate | encodeuricomponent }}
+                   &hints={{ "Select target(s) from the list to add to the group." | translate | encodeuricomponent }}
+                   &action=Add&status=targets&text_enable=false'
+          - id: item2
+            text: _("Initiator(s)")
+            icon: mdi:monitor-share
+            execute:
+              type: url
+              url: '/services/scst/groups/edit/{{ _selected[0].gr_name | encodeuricomponent }}
+                   ?label={{ "Available initiator(s)" | translate | encodeuricomponent }}
+                   &hints={{ "Please enter a valid IQN (e.g., iqn.2003-01.org.linux-iscsi...) or WWN (e.g., 21:00:00:e0:8b:05:05:04)." | translate | encodeuricomponent }}
+                   &action=Add&status=initiators&text_enable=false'
+          - id: item3
+            text: _("Lun(s)")
+            icon: mdi:database-plus
+            execute:
+              type: url
+              url: '/services/scst/groups/edit/{{ _selected[0].gr_name | encodeuricomponent }}
+                   ?label={{ "Available lun(s)" | translate | encodeuricomponent }}
+                   &hints={{ "Select lun(s) from the list to add to the group." | translate | encodeuricomponent }}
+                   &action=Add&status=luns&text_enable=false'
+      - id: remove
+        type: menu
+        icon: remove
+        tooltip: _("Delete")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        actions:
+          - id: item1
+            text: _("Target(s)")
+            icon: mdi:expansion-card
+            execute:
+              type: url
+              url: '/services/scst/groups/edit/{{ _selected[0].gr_name | encodeuricomponent }}
+                   ?label={{ "Available target(s)" | translate | encodeuricomponent }}
+                   &hints={{ "Select target(s) from the list to remove from the group." | translate | encodeuricomponent }}
+                   &action=Delete&status=targets&text_enable=false'
+          - id: item2
+            text: _("Initiator(s)")
+            icon: mdi:monitor-share
+            execute:
+              type: url
+              url: '/services/scst/groups/edit/{{ _selected[0].gr_name | encodeuricomponent }}
+                   &hints={{ "Select initiator(s) from the list to remove from the group." | translate | encodeuricomponent }}
+                   &action=Delete&status=dinitiators&text_enable=false'
+          - id: item3
+            text: _("Lun(s)")
+            icon: mdi:database-minus
+            execute:
+              type: url
+              url: '/services/scst/groups/edit/{{ _selected[0].gr_name | encodeuricomponent }}
+                   ?label={{ "Available lun(s)" | translate | encodeuricomponent }}
+                   &hints={{ "Select lun(s) from the list to remove from the group." | translate | encodeuricomponent }}
+                   &action=Delete&status=dluns&text_enable=false'
+      - type: iconButton
+        icon: mdi:swap-vertical
+        tooltip: _("Activate/Deactivate")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: url
+          url: '/services/scst/targets'
+      - type: iconButton
+        icon: details
+        tooltip: _("Show details")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: url
+          url: '/services/scst/groups/detail/groups?gr_name={{ _selected[0].gr_name | encodeuricomponent }}'
+      - template: delete
+        enabledConstraints:
+          constraint:
+          - operator: falsy
+            arg0:
+              prop: enabled
+        execute:
+          type: request
+          request:
+            service: SCST
+            method: 'setEditGroups'
+            params:
+              gr_name: '{{ _selected[0].gr_name }}'
+              sel_value: '{{ _selected[0].targets }}'
+              status: 'targets'
+              action: 'Delete'
+      - type: iconButton
+        icon: mdi:blank
+        enabledConstraints:
+          minSelected: 999
+      - type: iconButton
+        tooltip: _("Save config")
+        icon: mdi:content-save
+        execute:
+          type: request
+          request:
+            service: SCST
+            method: saveConfig
+            successNotification: _("Configuration saved to file /etc/scst.conf")

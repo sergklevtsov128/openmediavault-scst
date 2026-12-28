@@ -1,0 +1,19 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-scst-detail-text-page
+  type: textPage
+  config:
+    autoReload: 10000
+    hasCopyToClipboardButton: true
+    requestProp: ""
+    request:
+      service: SCST
+      get:
+        method: getDetail
+        params:
+          owner: '{{ _routeParams.owner }}'
+          gr_name: '{{ _routeQueryParams.gr_name }}'
+    buttons:
+      - template: cancel
+        url: '/services/scst/groups'      

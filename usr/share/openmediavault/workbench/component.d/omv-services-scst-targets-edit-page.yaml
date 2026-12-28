@@ -1,0 +1,55 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-scst-targets-edit-page
+  type: formPage
+  config:
+    request:
+      service: SCST
+      get:
+        method: listPortalTgt        
+        params:
+          target: "{{ _routeParams.targets }}"
+      post:
+        method: addTargets
+        params:
+          driver: "iscsi"
+          action: "edit"
+          force: true
+    hints:
+      - type: info
+        text:  _("The format must be (iqn.yyyy-mm.naming-authority:unique-name)")
+    fields:
+      - type: textInput
+        name: targets
+        label: _("Target(s)")
+        value: "{{ _routeParams.targets }}"
+        disabled: true
+      - type: select
+        name: ports
+        label: _("Available ports")
+        hint: _("If you do not select it, it will be available on all ports.")
+        placeholder: _("Select a device ...")
+        multiple: true
+        valueField: ports       
+        textField: devicename
+        value: ports
+        valueModifier:
+          type: array        
+        store:
+          proxy:
+            service: SCST
+            get:
+              method: getListIp
+          sorters:
+            - dir: asc
+              prop: devicename
+    buttons:
+      - template: submit
+        execute:
+          type: url
+          url: '/services/scst/targets'
+      - template: cancel
+        execute:
+          type: url
+          url: '/services/scst/targets'

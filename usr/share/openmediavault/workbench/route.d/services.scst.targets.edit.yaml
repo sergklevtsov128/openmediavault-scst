@@ -1,0 +1,7 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/scst/targets/edit/:targets"
+  title: _("EditTargets")
+  editing: true
+  component: omv-services-scst-targets-edit-page

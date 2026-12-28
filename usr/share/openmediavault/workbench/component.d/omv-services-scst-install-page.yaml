@@ -1,0 +1,69 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-scst-install-page
+  type: datatablePage
+  config:
+    store:
+      proxy:
+        service: SCST
+        get:
+          method: getScstDir
+    columns:
+      - name: _("Directory")
+        prop: dir_path
+        flexGrow: 1
+      - name: _("Version")
+        prop: version
+        flexGrow: 1
+        sortable: true
+      - name: _("Installed")
+        prop: installed
+        cellTemplateName: 'chip'
+        flexGrow: 1
+        cellTemplateConfig:
+          map:
+            "true":
+              value: _("Yes")
+              class: omv-background-color-pair-success
+            "false":
+              value: _("No")
+              class: omv-background-color-pair-gray
+    actions:
+      - type: iconButton
+        tooltip: _("Check for new updates")
+        icon: mdi:magnify
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("Running System Task")
+              startOnInit: true
+              request:
+                service: SCST
+                method: downloadScst
+      - type: iconButton
+        tooltip: _("Install")
+        icon: mdi:download
+        selectionMode: single
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("Running System Task")
+              startOnInit: true
+              request:
+                service: SCST
+                method: installScst
+                params: {
+                  "dir_path": "{{ _selected[0].dir_path }}"
+                }
+      - type: iconButton
+        tooltip: _("Exit")
+        icon: mdi:logout
+        execute:
+          type: url
+          url: "/services/scst/settings"

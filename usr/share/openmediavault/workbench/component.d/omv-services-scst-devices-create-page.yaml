@@ -1,0 +1,54 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-scst-devices-create-page
+  type: formPage
+  config:
+    request:
+      service: SCST
+      get:
+        method: getStateDevice     
+      post:
+        method: setDevice
+        params:
+          handler: '{{ _routeParams.handler }}'
+    hints:
+      - type: info
+        text: _("Select a disk from the list and assign it a name")
+    fields:
+      - type: textInput
+        name: device
+        label: _("Name")
+        updateOn: change
+        validators:
+          required: true
+          pattern:
+            pattern: "^[a-zA-Z0-9_-]+$"
+            errorData: _("Only Latin letters, numbers, hyphens, and underscores are allowed.")
+      - type: select
+        name: dev_filename
+        label: _("Device(s)")
+        placeholder: _("Select a device ...")
+        valueField: dev_filename       
+        textField: description
+        validators:
+          required: true
+        store:
+          proxy:
+            service: SCST
+            get:
+              method: getDeviceCandidate
+              params:
+                handler: '{{ _routeParams.handler }}'
+          sorters:
+            - dir: asc
+              prop: dev_filename
+    buttons:
+      - template: submit
+        execute:
+          type: url
+          url: '/services/scst/devices'
+      - template: cancel
+        execute:
+          type: url
+          url: '/services/scst/devices'  
