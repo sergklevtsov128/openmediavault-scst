@@ -1,7 +1,0 @@
-version: "1.0"
-type: navigation-item
-data:
-  path: "services.scst"
-  text: _("SCST(fc/iscsi)")
-  icon: mdi:server-network
-  url: "/services/scst"

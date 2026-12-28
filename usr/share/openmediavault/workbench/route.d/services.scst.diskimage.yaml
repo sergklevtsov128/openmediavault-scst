@@ -1,7 +1,0 @@
-version: "1.0"
-type: route
-data:
-  url: "/services/scst/diskimage"
-  title: _("DiskImage")
-  editing: true
-  component: omv-services-scst-diskimage-page
